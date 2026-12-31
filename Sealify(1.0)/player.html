@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>sealify</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #12121c;
+    color: #fff;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* === ТЮЛЕНЬ СЛЕВА === */
+  .seal {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: calc(100vw - 360px);
+    height: 100vh;
+    background-image: url('seal katsu.png');
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+    opacity: 0.1;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* === ПАНЕЛЬ СПРАВА === */
+  .panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 360px;
+    height: 100vh;
+    background: rgba(26, 26, 46, 0.95);
+    border-left: 1px solid #2a2a40;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 15px;
+    z-index: 10;
+  }
+
+  .panel h1 {
+    font-size: 22px;
+    margin-bottom: 12px;
+    text-align: center;
+    color: #a29bfe;
+    letter-spacing: 1px;
+  }
+
+  /* === ПОИСК === */
+  .search-box {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .search-box input {
+    flex: 1;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 8px;
+    background: #24243a;
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+  }
+  .search-box input::placeholder { color: #666; }
+  .search-box input:focus {
+    background: #2f2f4d;
+    box-shadow: 0 0 0 2px #6c5ce7;
+  }
+  .search-box button {
+    padding: 10px 14px;
+    background: #6c5ce7;
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .search-box button:hover { background: #5a4bd1; }
+
+  #list {
+    flex: 1;
+    overflow-y: auto;
+    margin-bottom: 15px;
+    padding-right: 4px;
+  }
+  #list::-webkit-scrollbar { width: 6px; }
+  #list::-webkit-scrollbar-thumb { background: #3a3a5a; border-radius: 3px; }
+
+  .track {
+    padding: 10px 14px;
+    margin: 5px 0;
+    background: #24243a;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: 0.2s;
+  }
+  .track:hover { background: #2f2f4d;
+   transform: translateX(2px);
+}
+  .track.active {
+    background: linear-gradient(90deg, #6c5ce7, #a29bfe);
+    font-weight: bold;
+    box-shadow: 0 0 12px rgba(108, 92, 231, 0.5);
+  }
+
+  #nowPlaying {
+    font-size: 13px;
+    color: #aaa;
+    text-align: center;
+    margin-bottom: 10px;
+    min-height: 18px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* === ПРОГРЕСС-БАР === */
+  .player-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: #aaa;
+    width: 100%;
+  }
+  .time {
+    min-width: 36px;
+    text-align: center;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .progress {
+    flex: 1;
+    height: 8px;
+    background: #2a2a40;
+    border-radius: 4px;
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+    min-width: 60px;
+    transition: 0.2s;
+  }
+  .progress:hover { height: 10px; }
+  .progress-fill {
+    position: absolute;
+    left: 0; top: 0;
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #6c5ce7, #a29bfe);
+    border-radius: 4px;
+    transition: width 0.1s linear;
+    box-shadow: 0 0 8px rgba(108, 92, 231, 0.6);
+  }
+
+  /* === ГРОМКОСТЬ === */
+  .volume {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 15px;
+  }
+  .volume input[type="range"] {
+    flex: 1;
+    accent-color: #6c5ce7;
+    cursor: pointer;
+  }
+
+  /* === КНОПКИ === */
+  #controls {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+  }
+  button {
+    flex: 1;
+    padding: 10px;
+    font-size: 15px;
+    border: none;
+    border-radius: 8px;
+    background: #6c5ce7;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  button:hover {
+    background: #5a4bd1;
+transform: translateY(-2px);
+  }
+.ver {
+font-size: 12px;
+font-weight:normal;
+vertical-align: top;
+margin-left: 4px;
+}
+#bigTitle {
+font-size: 26px;
+padding: 10px;
+vertical-align:top;
+color: #a29bfe;
+font-weight:bold;
+}
+@keyframes titleAppear {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.title-animate {
+ animation: titleAppear 0.5s ease;
+}
+</style>
+</head>
+<body>
+  <div id="bigTitle">Выбери трек</div>
+  <div class="seal"></div>
+
+  <div class="panel">
+    <h1 style="text-align:right">Sealify<span class="ver";">1.0</span></h1> 
+<p style="text-align:right;color:#888;font-size:10px; margin-bottom:10px;">by Bikarierk</p>
+
+    <!-- ПОИСК -->
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Поиск по трекам..." oninput="filterTracks()">
+      <button onclick="searchYandex()" title="Искать в Яндексе">Поиск</button>
+    </div>
+
+    <div id="list"></div>
+
+    <div id="nowPlaying">Выбери трек</div>
+
+    <audio id="audio"></audio>
+
+    <div class="player-bar">
+      <div class="time" id="timeNow">0:00</div>
+      <div class="progress" id="progress">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="time" id="timeTotal">0:00</div>
+    </div>
+
+    <div class="volume">
+      <span>🔊</span>
+      <input type="range" id="volume" min="0" max="1" step="0.01" value="1">
+    </div>
+
+    <div id="controls">
+      <button onclick="prev()">⏮</button>
+      <button onclick="toggle()" id="playBtn">▶ Играть</button>
+      <button onclick="next()">⏭</button>
+      <button onclick="playRandom()">⫘</button>
+  </div>
+
+<script src="tracks.js"></script>
+<script>
+
+let current = -1;
+const audio = document.getElementById('audio');
+const list = document.getElementById('list');
+const now = document.getElementById('nowPlaying');
+const progress = document.getElementById('progress');
+const progressFill = document.getElementById('progressFill');
+const timeNow = document.getElementById('timeNow');
+const timeTotal = document.getElementById('timeTotal');
+const volumeSlider = document.getElementById('volume');
+
+function fmt(sec) {
+  if (!sec || isNaN(sec)) return '0:00';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60).toString().padStart(2, '0');
+  return m + ':' + s;
+}
+
+function renderList(filter = '') {
+  list.innerHTML = '';
+  const q = filter.toLowerCase();
+  tracks.forEach((t, i) => {
+    if (q && !t.toLowerCase().includes(q)) return;
+    const div = document.createElement('div');
+    div.className = 'track' + (i === current ? ' active' : '');
+    const cleanName = t.split('/').pop().replace('.mp3', '');
+div.textContent = (i + 1) + '. ' + cleanName;
+    div.onclick = () => play(i);
+    list.appendChild(div);
+  });
+}
+
+function filterTracks() {
+  const q = document.getElementById('searchInput').value;
+  renderList(q);
+}
+
+function searchYandex() {
+  const query = document.getElementById('searchInput').value.trim();
+  if (!query) return;
+  window.open('https://music.yandex.ru/search?text=' + encodeURIComponent(query), '_blank');
+
+}
+
+function play(i) {
+  current = i;
+  audio.src = tracks[i];
+  audio.play();
+  now.textContent = '▶ ' + tracks[i];
+  document.getElementById('bigTitle').textContent = now.textContent = '▶ ' + tracks[i].split('/').pop().replace('.mp3', '');
+  renderList(document.getElementById('searchInput').value);
+  const title = document.getElementById('bigTitle');
+title.classList.remove('title-animate');
+void title.offsetWidth;      // хитрость: заставляет браузер "перезапустить" анимацию
+title.classList.add('title-animate');
+}
+
+function toggle() {
+  if (current === -1 && tracks.length) return play(0);
+  if (audio.paused) audio.play(); else audio.pause();
+}
+
+function next() { if (tracks.length) play((current + 1) % tracks.length); }
+function prev() { if (tracks.length) play((current - 1 + tracks.length) % tracks.length); }
+function playRandom() { if (tracks.length) play(Math.floor(Math.random() * tracks.length)); }
+
+audio.addEventListener('timeupdate', () => {
+  if (!audio.duration) return;
+  progressFill.style.width = (audio.currentTime / audio.duration * 100) + '%';
+  timeNow.textContent = fmt(audio.currentTime);
+});
+
+audio.addEventListener('loadedmetadata', () => {
+  timeTotal.textContent = fmt(audio.duration);
+  progressFill.style.width = '0%';
+  timeNow.textContent = '0:00';
+});
+
+progress.addEventListener('click', (e) => {
+  if (!audio.duration) return;
+  const rect = progress.getBoundingClientRect();
+  const x = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
+  audio.currentTime = (x / rect.width) * audio.duration;
+});
+
+volumeSlider.addEventListener('input', () => {
+  audio.volume = volumeSlider.value;
+});
+audio.onended = next;
+audio.onplay = () => document.getElementById('playBtn').textContent = '⏸ Пауза';
+audio.onpause = () => document.getElementById('playBtn').textContent = '▶ Играть';
+
+renderList();
+</script>
+</body>
+</html>
